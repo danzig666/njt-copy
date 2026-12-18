@@ -1,7 +1,7 @@
 ﻿// ==UserScript==
 // @name         NJT Copy jogszabály to Word
 // @namespace    https://github.com/danzig666/njt-copy
-// @version      1.2.0
+// @version      1.2.1
 // @description  NJT-jogszabályok teljes szövegének automatikus betöltése (Ctrl+F-hez) és másolása Wordbe illeszthető formázással vagy Markdownként.
 // @homepageURL  https://github.com/danzig666/njt-copy
 // @downloadURL  https://raw.githubusercontent.com/danzig666/njt-copy/main/njt-copy-jogszabaly.user.js
@@ -21,12 +21,12 @@
 (function () {
     'use strict';
 
+    // Chosen uses mousedown to open search dropdowns and mouseup to select an option.
     try {
         var origAEL = EventTarget.prototype.addEventListener;
         EventTarget.prototype.addEventListener = function (type, listener, options) {
             if (type === 'contextmenu' || type === 'selectstart' || type === 'dragstart' ||
-                type === 'selectionchange' || type === 'copy' || type === 'cut' ||
-                type === 'mouseup' || type === 'mousedown') {
+                type === 'selectionchange' || type === 'copy' || type === 'cut') {
                 return;
             }
             return origAEL.call(this, type, listener, options);
@@ -55,8 +55,7 @@
     } catch (e) {}
 
     try {
-        var blockedProps = ['onselectstart', 'oncontextmenu', 'ondragstart', 'oncopy', 'oncut',
-            'onmouseup', 'onmousedown'];
+        var blockedProps = ['onselectstart', 'oncontextmenu', 'ondragstart', 'oncopy', 'oncut'];
         blockedProps.forEach(function (prop) {
             [Document.prototype, HTMLElement.prototype].forEach(function (proto) {
                 var desc = Object.getOwnPropertyDescriptor(proto, prop);
