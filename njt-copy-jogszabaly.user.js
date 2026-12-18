@@ -1,7 +1,7 @@
 ﻿// ==UserScript==
 // @name         NJT Copy jogszabály to Word
 // @namespace    https://github.com/danzig666/njt-copy
-// @version      1.2.1
+// @version      1.2.2
 // @description  NJT-jogszabályok teljes szövegének automatikus betöltése (Ctrl+F-hez) és másolása Wordbe illeszthető formázással vagy Markdownként.
 // @homepageURL  https://github.com/danzig666/njt-copy
 // @downloadURL  https://raw.githubusercontent.com/danzig666/njt-copy/main/njt-copy-jogszabaly.user.js
@@ -20,6 +20,17 @@
 // and text selection.  MUST run before the page's own scripts.
 (function () {
     'use strict';
+
+    // Keep NJT's mouseup handler from clearing a manual selection in the legal text.
+    // Leave the browser's native selection and context menu intact.
+    window.addEventListener('mouseup', function (event) {
+        var selection = window.getSelection();
+        if (!selection || selection.isCollapsed || !selection.anchorNode) return;
+        var origin = selection.anchorNode.parentElement;
+        if (origin && origin.closest('#jogszab, .jogszabaly')) {
+            event.stopImmediatePropagation();
+        }
+    }, true);
 
     // Chosen uses mousedown to open search dropdowns and mouseup to select an option.
     try {
